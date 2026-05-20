@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -16,21 +15,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
-import { ArrowLeft, Phone, MapPin, Clock, Navigation } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { ArrowLeft, Phone, MapPin, Clock, Navigation, Link as LinkIcon } from "lucide-react";
+import { FaWhatsapp, FaInstagram, FaTiktok, FaSnapchatGhost } from "react-icons/fa";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const MapPanel = dynamic(() => import("./components/MapPanel"), {
-  ssr: false,
-  loading: () => (
-    <div className="grid h-full w-full place-items-center bg-[var(--bg-2)]">
-      <span className="mono text-[10px] uppercase tracking-[0.28em] text-[var(--ink-3)]">
-        تحميل الخريطة…
-      </span>
-    </div>
-  ),
-});
 
 /* ─────────────────────────────────── data */
 
@@ -130,13 +118,63 @@ const FEAT_STEPS = [
 ];
 
 /* WhatsApp config — edit number to your business WhatsApp */
-const WHATSAPP_NUMBER = "966500000000";
+const WHATSAPP_NUMBER = "966555165956";
+const PHONE_DISPLAY = "+966 55 516 5956";
+const PHONE_HREF = "tel:+966555165956";
+const LINKTREE_URL = "https://linktr.ee/Brreathe";
 const WHATSAPP_DEFAULT_MSG = "السلام عليكم، أرغب بمعرفة المزيد عن جلسات بريث سبا والحجز.";
 const waLink = (msg: string = WHATSAPP_DEFAULT_MSG) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 
+const SOCIALS = [
+  {
+    label: "إنستغرام",
+    href: "https://www.instagram.com/breathe.sa?igsh=NGVhN2U2NjQ0Yg%3D%3D&utm_source=qr",
+    Icon: FaInstagram,
+  },
+  {
+    label: "تيك توك",
+    href: "https://www.tiktok.com/@breathe.riyadh?_t=8immatnjnfw&_r=1",
+    Icon: FaTiktok,
+  },
+  {
+    label: "سناب شات",
+    href: "https://t.snapchat.com/mZIEd9An",
+    Icon: FaSnapchatGhost,
+  },
+];
+
 function WhatsAppIcon({ size = 16, className }: { size?: number; className?: string }) {
   return <FaWhatsapp size={size} aria-hidden="true" className={className} />;
+}
+
+function SocialIcons({
+  variant = "ink",
+  size = 14,
+}: {
+  variant?: "ink" | "light";
+  size?: number;
+}) {
+  const base =
+    variant === "light"
+      ? "border-white/25 text-white/80 hover:border-[var(--gold)] hover:text-[var(--gold)] hover:bg-white/5"
+      : "border-[var(--line)] text-[var(--ink-2)] hover:border-[var(--gold)] hover:text-[var(--gold)] hover:bg-[var(--bg-2)]";
+  return (
+    <div className="flex items-center gap-2">
+      {SOCIALS.map(({ label, href, Icon }) => (
+        <a
+          key={label}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={label}
+          className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-300 ${base}`}
+        >
+          <Icon size={size} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
+  );
 }
 
 const SPACES = [
@@ -451,6 +489,19 @@ function Nav() {
           </div>
 
           <div className="flex items-center gap-3 md:gap-4">
+            <div className="hidden md:block">
+              <SocialIcons variant="ink" />
+            </div>
+            <a
+              href={LINKTREE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="جميع روابطنا"
+              className="hidden h-9 items-center gap-2 rounded-full border border-[var(--line)] px-3 text-[11px] tracking-[0.18em] text-[var(--ink-2)] transition-colors duration-300 hover:border-[var(--gold)] hover:text-[var(--gold)] md:inline-flex"
+            >
+              <LinkIcon size={13} />
+              <span className="mono uppercase">linktree</span>
+            </a>
             <a
               href={waLink()}
               target="_blank"
@@ -564,9 +615,21 @@ function Nav() {
                 >
                   <WhatsAppIcon size={15} /> تواصلي عبر واتساب
                 </a>
+                <a
+                  href={LINKTREE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-[var(--ink)] px-7 py-4 text-[13px] font-medium text-[var(--ink)]"
+                >
+                  <LinkIcon size={15} /> جميع روابطنا · Linktree
+                </a>
+                <div className="flex items-center justify-center pt-1">
+                  <SocialIcons variant="ink" size={15} />
+                </div>
                 <div className="flex items-center justify-between text-[12px] text-[var(--ink-2)]">
-                  <a href="tel:+966126550902" dir="ltr" className="mono tracking-wider">
-                    +966 12 655 0902
+                  <a href={PHONE_HREF} dir="ltr" className="mono tracking-wider">
+                    {PHONE_DISPLAY}
                   </a>
                   <a href="mailto:hello@breath.sa" dir="ltr" className="mono tracking-wider">
                     hello@breath.sa
@@ -1539,7 +1602,9 @@ function Journal() {
 
 /* ─────────────────────────────────── location (interactive map) */
 
-const SPA_COORDS = { lat: 21.6019, lng: 39.1083 };
+const SPA_COORDS = { lat: 24.802294, lng: 46.602553 };
+const GOOGLE_MAP_EMBED =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3621.8002098110646!2d46.6025534!3d24.802293900000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e2ee5bae82b7eab%3A0x598e8bfc32f75dfb!2sBreathe%20Beauty%20Salon%20%26%20Home%20Service!5e0!3m2!1sen!2sae!4v1779264001050!5m2!1sen!2sae";
 
 function Location() {
   const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${SPA_COORDS.lat},${SPA_COORDS.lng}`;
@@ -1587,35 +1652,49 @@ function Location() {
           className="grid gap-6 md:grid-cols-[1fr_0.55fr]"
         >
           {/* map */}
-          <div className="relative h-[460px] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[var(--bg-2)] shadow-[0_30px_70px_-30px_rgba(40,25,15,0.25)] md:h-[560px]">
-            <MapPanel
-              lat={SPA_COORDS.lat}
-              lng={SPA_COORDS.lng}
-              zoom={15}
-              label="بريث سبا"
+          <div className="group relative h-[460px] overflow-hidden rounded-[10px] border border-[var(--line)] bg-[var(--bg-2)] shadow-[0_30px_70px_-30px_rgba(40,25,15,0.25)] md:h-[560px]">
+            <iframe
+              src={GOOGLE_MAP_EMBED}
+              title="موقع بريث على خريطة جوجل"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full grayscale-[35%] contrast-[1.02] saturate-[0.9] transition-[filter] duration-700 group-hover:grayscale-0 group-hover:saturate-100"
+              style={{ border: 0 }}
             />
 
-            {/* floating coordinate chip */}
+            {/* subtle warm gradient overlay (non-blocking) */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--peach)]/15 via-transparent to-[var(--rose)]/10 mix-blend-multiply"
+            />
+
+            {/* floating location chip */}
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.7, delay: 0.3 }}
-              className="pointer-events-none absolute top-5 start-5 z-[400] flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)]/95 px-4 py-2 backdrop-blur-md"
+              className="pointer-events-none absolute top-5 start-5 z-[5] flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg)]/95 px-4 py-2 backdrop-blur-md shadow-[0_10px_30px_-12px_rgba(40,25,15,0.25)]"
             >
-              <span className="block h-1.5 w-1.5 rounded-full bg-[var(--rose)]" />
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--rose)] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--rose)]" />
+              </span>
               <span className="mono text-[10px] tracking-[0.18em] text-[var(--ink-2)]">
-                {SPA_COORDS.lat.toFixed(4)}° شمالاً · {SPA_COORDS.lng.toFixed(4)}° شرقاً
+                Breathe Beauty Salon · الرياض
               </span>
             </motion.div>
 
-            {/* attribution */}
-            <span
-              className="pointer-events-none absolute bottom-2 start-2 z-[400] rounded-sm bg-white/70 px-2 py-0.5 text-[9px] text-[var(--ink-3)] backdrop-blur-sm"
-              dir="ltr"
+            {/* directions pill */}
+            <a
+              href={`https://www.google.com/maps/dir/?api=1&destination=${SPA_COORDS.lat},${SPA_COORDS.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-5 end-5 z-[5] inline-flex items-center gap-2 rounded-full border border-[var(--ink)] bg-[var(--bg)]/95 px-4 py-2.5 text-[12px] font-medium text-[var(--ink)] shadow-[0_14px_30px_-14px_rgba(40,25,15,0.45)] backdrop-blur-md transition-colors duration-300 hover:bg-[var(--ink)] hover:text-[var(--bg)]"
             >
-              © OpenStreetMap · CARTO
-            </span>
+              <Navigation size={13} /> الاتجاهات
+            </a>
           </div>
 
           {/* info panel */}
@@ -1643,7 +1722,7 @@ function Location() {
               label="التواصل"
               title="بموعد مسبق"
               lines={[
-                <a key="t" href="tel:+966126550902" dir="ltr" className="hover:text-[var(--gold)]">+966 12 655 0902</a>,
+                <a key="t" href="tel:+966555165956" dir="ltr" className="hover:text-[var(--gold)]">+966 55 516 5956</a>,
                 <a key="m" href="mailto:hello@breath.sa" dir="ltr" className="hover:text-[var(--gold)]">hello@breath.sa</a>,
               ]}
             />
@@ -1749,8 +1828,8 @@ function Booking() {
                 الجمعة — السبت · ١٤:٠٠ — ٢٢:٠٠
               </DarkInfoRow>
               <DarkInfoRow icon={<Phone size={14} />} label="التواصل">
-                <a href="tel:+966126550902" className="hover:text-[var(--gold)]" dir="ltr">
-                  +966 12 655 0902
+                <a href="tel:+966555165956" className="hover:text-[var(--gold)]" dir="ltr">
+                  +966 55 516 5956
                 </a>
                 <br />
                 <a href="mailto:hello@breath.sa" className="hover:text-[var(--gold)]" dir="ltr">
@@ -1834,6 +1913,19 @@ function Booking() {
               تواصلي مباشرة عبر واتساب
               <ArrowLeft size={14} className="transition-transform duration-300 group-hover:-translate-x-1" />
             </a>
+            <a
+              href={LINKTREE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-3 flex w-full items-center justify-center gap-3 rounded-full border border-white/25 bg-transparent px-6 py-4 text-[13px] font-bold text-white transition-colors duration-300 hover:border-[var(--gold)] hover:text-[var(--gold)]"
+            >
+              <LinkIcon size={15} />
+              جميع روابطنا · Linktree
+              <ArrowLeft size={14} className="transition-transform duration-300 group-hover:-translate-x-1" />
+            </a>
+            <div className="mt-6 flex items-center justify-center">
+              <SocialIcons variant="light" size={15} />
+            </div>
           </motion.form>
         </div>
       </div>
@@ -1899,7 +1991,7 @@ function Footer() {
               وبرامج الاسترخاء. نحافظ على الخصوصية، النظافة، والتفاصيل الصغيرة.
             </p>
           </div>
-          <FooterCol title="الزيارة" items={["طريق الأمير فيصل بن فهد", "حي الشاطئ، جدة", "+966 12 655 0902", "hello@breath.sa"]} />
+          <FooterCol title="الزيارة" items={["طريق الأمير فيصل بن فهد", "حي الشاطئ، جدة", "+966 55 516 5956", "hello@breath.sa"]} />
           <FooterCol
             title="الخدمات"
             items={["المساج الموقّع", "تنظيف وتألق للوجه", "الحمّام المغربي", "نصف يوم بريث"]}
@@ -1908,9 +2000,24 @@ function Footer() {
           <FooterCol title="روابط" items={["دليل العناية", "بطاقات الهدايا", "العروض", "التواصل"]} link />
         </div>
 
-        <div className="mono flex flex-col items-start justify-between gap-3 py-6 text-[10px] tracking-[0.2em] text-[var(--ink-3)] md:flex-row md:items-center md:py-8">
-          <span>© ٢٠٢٦ · بريث سبا · جدة</span>
-          <span>مساج · فيشل · حمّام</span>
+        <div className="flex flex-col items-start justify-between gap-5 py-6 md:flex-row md:items-center md:py-8">
+          <span className="mono text-[10px] tracking-[0.2em] text-[var(--ink-3)]">
+            © ٢٠٢٦ · بريث سبا · جدة
+          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <SocialIcons variant="ink" />
+            <a
+              href={LINKTREE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mono inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[var(--ink-2)] transition-colors duration-300 hover:border-[var(--gold)] hover:text-[var(--gold)]"
+            >
+              <LinkIcon size={12} /> linktree
+            </a>
+          </div>
+          <span className="mono text-[10px] tracking-[0.2em] text-[var(--ink-3)]">
+            مساج · فيشل · حمّام
+          </span>
         </div>
       </div>
     </footer>
